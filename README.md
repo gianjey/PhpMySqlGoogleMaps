@@ -1,19 +1,21 @@
 # PhpMySqlGoogleMaps
 
-Mostra su una mappa di Google Maps i segnaposto letti da una tabella MySQL, con PHP che fa da tramite.
+**English** | [Italiano](README.it.md)
 
-Segue la guida di Google "Using MySQL and PHP with Google Maps", con l'accesso al database riscritto con PDO.
+Shows on a Google Maps map the markers read from a MySQL table, with PHP in between.
 
-![Dal database ai segnaposto sulla mappa](docs/img/schema.png)
+It follows Google's guide "Using MySQL and PHP with Google Maps", with the database access rewritten with PDO. The project is three PHP files and one SQL script.
 
-## Come funziona
+![From the database to the markers on the map](docs/img/schema.png)
 
-1. La tabella `markers` del database `googlemaps` contiene un segnaposto per riga: nome, indirizzo, latitudine, longitudine e tipo (`restaurant` o `bar`).
-2. `markers_xml.php` legge la tabella e la restituisce in XML, un elemento `marker` per riga.
-3. `index.php` è la pagina con la mappa. Il suo JavaScript scarica `/markers_xml.php` e crea un segnaposto per ogni elemento.
-4. Sulla mappa, centrata su Sydney, i ristoranti hanno l'etichetta **R** e i bar **B**. Cliccando un segnaposto si apre un riquadro con nome e indirizzo.
+## How it works
 
-Con i dati di `markers.sql` la risposta di `markers_xml.php` ha questa forma:
+1. The `markers` table of the `googlemaps` database holds one marker per row: name, address, latitude, longitude and type (`restaurant` or `bar`).
+2. `markers_xml.php` reads the table and returns it as XML, one `marker` element per row.
+3. `index.php` is the page with the map. Its JavaScript downloads `/markers_xml.php` and creates a marker for each element.
+4. On the map, centred on Sydney, restaurants have the label **R** and bars **B**. A click on a marker opens a box with name and address.
+
+With the data of `markers.sql` the response of `markers_xml.php` has this form:
 
 ```xml
 <?xml version="1.0"?>
@@ -24,33 +26,33 @@ Con i dati di `markers.sql` la risposta di `markers_xml.php` ha questa forma:
 </markers>
 ```
 
-## Installazione
+## Installation
 
-Servono PHP con l'estensione `pdo_mysql`, MySQL o MariaDB e una chiave delle API di Google Maps (Maps JavaScript API).
+You need PHP with the `pdo_mysql` extension, MySQL or MariaDB and a Google Maps API key (Maps JavaScript API).
 
 ### 1. Database
 
-`markers.sql` crea il database `googlemaps`, la tabella `markers` e otto segnaposto di esempio a Sydney.
+`markers.sql` creates the `googlemaps` database, the `markers` table and eight sample markers in Sydney, four restaurants and four bars.
 
-Lo script non contiene l'istruzione `USE googlemaps`: eseguito così com'è, crea la tabella nel database selezionato in quel momento, oppure si ferma se non ce n'è uno. Prima di eseguirlo, aggiungere questa riga subito dopo `CREATE DATABASE`:
+The script does not contain the `USE googlemaps` statement: run as it is, it creates the table in the database selected at that moment, or stops if there is none. Before running it, add this line right after `CREATE DATABASE`:
 
 ```sql
 USE `googlemaps`;
 ```
 
-Poi:
+Then:
 
 ```
 mysql -u root < markers.sql
 ```
 
-### 2. Collegamento al database
+### 2. Database connection
 
-I dati di accesso sono in `phpsqlajax_dbinfo.php`. I valori presenti sono quelli di un'installazione locale: server `127.0.0.1`, utente `root`, password vuota. Vanno cambiati se il proprio database ne usa altri.
+The access data is in `phpsqlajax_dbinfo.php`. The values in the file are those of a local installation: server `127.0.0.1`, user `root`, empty password. Change them if your database uses others.
 
-### 3. Chiave di Google Maps
+### 3. Google Maps key
 
-In fondo a `index.php` sostituire `YOUR_API_KEY` con la propria chiave:
+At the bottom of `index.php` replace `YOUR_API_KEY` with your own key:
 
 ```html
 <script async defer
@@ -58,41 +60,43 @@ In fondo a `index.php` sostituire `YOUR_API_KEY` con la propria chiave:
 </script>
 ```
 
-Senza una chiave valida la mappa non viene caricata.
+Without a valid key the map is not loaded.
 
-### 4. Avvio
+### 4. Run
 
-La pagina chiede i dati all'indirizzo `/markers_xml.php`, quindi il progetto deve stare nella radice del sito. Con il server incluso in PHP:
+The page asks for the data at the address `/markers_xml.php`, so the project must be in the root of the site. With the server built into PHP:
 
 ```
 php -S localhost:8000
 ```
 
-Poi aprire `http://localhost:8000/index.php`.
+Then open `http://localhost:8000/index.php`.
 
-Se il progetto sta in una sottocartella, cambiare l'indirizzo passato a `downloadUrl` in `index.php`.
+If the project is in a subfolder, change the address passed to `downloadUrl` in `index.php`.
 
-## Aggiungere segnaposto
+## Adding markers
 
-Basta inserire righe nella tabella:
+Insert rows in the table:
 
 ```sql
 INSERT INTO markers (name, address, lat, lng, type)
-VALUES ('Nome del locale', 'Indirizzo', -33.870000, 151.200000, 'bar');
+VALUES ('Name of the place', 'Address', -33.870000, 151.200000, 'bar');
 ```
 
-Per un nuovo tipo, aggiungere la sua etichetta all'oggetto `customLabel` in `index.php`. I tipi senza etichetta compaiono con il segnaposto normale.
+For a new type, add its label to the `customLabel` object in `index.php`. Types with no label appear with the plain marker.
 
-## Struttura
+## Structure
 
-| File | Contenuto |
+| File | Content |
 | --- | --- |
-| `index.php` | Pagina con la mappa e il JavaScript che crea i segnaposto |
-| `markers_xml.php` | Legge la tabella `markers` e la restituisce in XML |
-| `phpsqlajax_dbinfo.php` | Collegamento al database con PDO |
-| `markers.sql` | Database, tabella e dati di esempio |
-| `nbproject/` | File del progetto NetBeans (PHP 5.6) |
+| `index.php` | Page with the map and the JavaScript that creates the markers |
+| `markers_xml.php` | Reads the `markers` table and returns it as XML |
+| `phpsqlajax_dbinfo.php` | Database connection with PDO |
+| `markers.sql` | Database, table and sample data (the header of the file is dated 23 January 2018) |
+| `favicon.ico` | Icon of the site |
+| `nbproject/` | NetBeans project files (PHP 5.6) |
+| `docs/img/schema.png` | The image shown above |
 
-## Prove
+## Tests
 
-Il progetto non è stato eseguito per scrivere questa documentazione: sul computer usato mancavano PHP e MySQL, e la mappa richiede una chiave personale di Google Maps. La descrizione viene dalla lettura del codice, e l'esempio di XML è ricavato dai dati di `markers.sql`. Per lo stesso motivo non c'è un'immagine della mappa.
+The project was not run to write this documentation: the computer used had neither PHP nor MySQL, and the map needs a personal Google Maps key. The description comes from reading the code, and the XML example is derived from the data of `markers.sql`. For the same reason there is no picture of the map.
